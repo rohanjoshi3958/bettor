@@ -1,7 +1,8 @@
 // Google Analytics 4: load only after an affirmative visitor choice.
 const MEASUREMENT_ID = "G-LSRTXE7W5J";
 const CONSENT_KEY = "bettor_analytics_consent_v1";
-const PRODUCTION_HOSTS = new Set(["rohanjoshi.net", "www.rohanjoshi.net"]);
+const PRODUCTION_DOMAIN = "bettor.studio";
+const PRODUCTION_HOSTS = new Set([PRODUCTION_DOMAIN, `www.${PRODUCTION_DOMAIN}`]);
 const isProduction = PRODUCTION_HOSTS.has(window.location.hostname);
 const disabledKey = `ga-disable-${MEASUREMENT_ID}`;
 let started = false;
@@ -68,7 +69,7 @@ function clearAnalyticsCookies() {
     const expired = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
     document.cookie = expired;
     if (isProduction) {
-      document.cookie = expired + "; domain=rohanjoshi.net";
+      document.cookie = expired + `; domain=${PRODUCTION_DOMAIN}`;
     }
   }
 }
