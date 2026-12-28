@@ -13,6 +13,7 @@ const LEAGUE_IMAGE = {
   soccer_italy_serie_a: "seriea.jpeg",
   soccer_germany_bundesliga: "bundesilga.jpeg",
   soccer_france_ligue_one: "ligue1.png",
+  soccer_france_ligue: "ligue1.png",
   soccer_uefa_champs_league: "championsleague.jpeg",
   soccer_uefa_europa_league: "europaleague.png",
   soccer_fifa_world_cup: "worldcup.jpeg",

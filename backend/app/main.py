@@ -5,6 +5,8 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.api.metrics import router as metrics_router
 from app.api.pages import router as pages_router
@@ -34,9 +36,20 @@ app.include_router(picks_router)
 app.include_router(metrics_router)
 app.include_router(pages_router)
 
+
+class RevalidatedStaticFiles(StaticFiles):
+    """Ask browsers to revalidate JS/CSS so deploys are not stuck on a cached module."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        if path.endswith((".js", ".css")):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 app.mount(
     "/assets",
-    StaticFiles(directory=str(STATIC / "assets")),
+    RevalidatedStaticFiles(directory=str(STATIC / "assets")),
     name="assets",
 )
 

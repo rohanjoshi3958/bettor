@@ -8,11 +8,12 @@ from app.config import STATIC
 
 
 class TestHtmlPages:
-    @pytest.mark.parametrize("path", ["/", "/supported-leagues"])
+    @pytest.mark.parametrize("path", ["/", "/supported-leagues", "/privacy.html"])
     def test_pages_are_served_as_html(self, client, path):
         response = client.get(path)
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("text/html")
+        assert response.headers["Cache-Control"] == "no-cache"
         assert "<html" in response.text.lower()
 
     def test_how_it_works_route_is_removed(self, client):
@@ -27,6 +28,14 @@ class TestHtmlPages:
     def test_frontend_assets_are_mounted(self, client):
         response = client.get("/assets/js/config.js")
         assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-cache"
+
+    def test_league_icons_map_both_ligue_1_sport_keys(self, client):
+        response = client.get("/assets/js/league-icons.js")
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-cache"
+        assert 'soccer_france_ligue_one: "ligue1.png"' in response.text
+        assert 'soccer_france_ligue: "ligue1.png"' in response.text
 
     def test_unknown_routes_are_not_silently_served(self, client):
         assert client.get("/does-not-exist").status_code == 404
