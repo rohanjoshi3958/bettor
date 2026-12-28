@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy — Bettor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◆</span>
+        <div><h1>Bettor</h1><p class="tagline">Privacy notice</p></div>
+      </div>
+      <nav class="site-nav" aria-label="Site">
+        <a href="/" class="nav-tab">Picks</a>
+        <a href="/supported-leagues" class="nav-tab">Leagues</a>
+        <a href="/privacy.html" class="nav-tab nav-tab-active" aria-current="page">Privacy</a>
+      </nav>
+    </header>
+
+    <section id="analytics-consent" class="analytics-consent" aria-label="Analytics preferences" hidden>
+      <div>
+        <strong>Help improve Bettor</strong>
+        <p>Allow optional Google Analytics cookies to measure visits and approximate locations. Declining won't affect the site. <a href="/privacy.html">Privacy notice</a></p>
+      </div>
+      <div class="analytics-actions">
+        <button class="btn" type="button" id="analytics-decline">Decline</button>
+        <button class="btn" type="button" id="analytics-accept">Allow analytics</button>
+      </div>
+    </section>
+    <main class="doc-page">
+      <article class="doc">
+        <h2 class="doc-title">Privacy and analytics</h2>
+        <p>Bettor provides sports odds information. The site uses hosting and backend services to respond to requests, and those services may record technical request information such as times, routes, and response status for operations and troubleshooting.</p>
+        <h2 class="doc-title">Optional Google Analytics</h2>
+        <p>With your permission, Bettor uses Google Analytics 4 to understand traffic and improve the site. It uses analytics cookies and similar identifiers to measure visits, page views, general device and browser information, traffic sources, approximate country, region and city, and whether visitors open a game's picks. Bettor does not send names, account details, specific bet selections, odds, or game identifiers in its analytics events. Location is approximate, not GPS or a street address.</p>
+        <p>Google processes analytics information under its own policies. Learn more about <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses information from sites or apps that use its services</a>.</p>
+        <h2 class="doc-title">Your choice</h2>
+        <p>Analytics is optional and disabled until you allow it. Bettor saves your choice in your browser. You can change it at any time through Analytics settings below. Declining does not stop the site from working. Withdrawing consent stops future Google Analytics collection on that browser; it does not remove reports already collected.</p>
+        <p>You can also use browser controls to clear cookies and site storage.</p>
+      </article>
+    </main>
+    <footer class="footer">
+      <span>For information only. Gamble responsibly.</span>
+      <span class="privacy-links"><a href="/privacy.html">Privacy</a><button type="button" class="privacy-settings" id="analytics-settings" hidden>Analytics settings</button></span>
+    </footer>
+    <script type="module" src="/assets/js/analytics.js"></script>
+  </body>
+</html>

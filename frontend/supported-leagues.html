@@ -29,6 +29,17 @@
       </nav>
     </header>
 
+    <section id="analytics-consent" class="analytics-consent" aria-label="Analytics preferences" hidden>
+      <div>
+        <strong>Help improve Bettor</strong>
+        <p>Allow optional Google Analytics cookies to measure visits and approximate locations. Declining won't affect the site. <a href="/privacy.html">Privacy notice</a></p>
+      </div>
+      <div class="analytics-actions">
+        <button class="btn" type="button" id="analytics-decline">Decline</button>
+        <button class="btn" type="button" id="analytics-accept">Allow analytics</button>
+      </div>
+    </section>
+
     <main class="doc-page">
       <article class="doc">
         <h2 class="doc-title">Overview</h2>
@@ -139,6 +150,8 @@
 
     <footer class="footer">
       <span>For information only. Gamble responsibly.</span>
+      <span class="privacy-links"><a href="/privacy.html">Privacy</a><button type="button" class="privacy-settings" id="analytics-settings" hidden>Analytics settings</button></span>
     </footer>
+    <script type="module" src="/assets/js/analytics.js"></script>
   </body>
 </html>

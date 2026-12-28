@@ -1,3 +1,4 @@
+import { trackPicksView } from "./analytics.js";
 import { els } from "./elements.js";
 import { formatWhen, escapeHtml } from "./format.js";
 import { leagueIconHtml } from "./league-icons.js";
@@ -100,6 +101,7 @@ function createGameRow(game) {
     <span class="game-row-badge">${picks.length} bet${picks.length === 1 ? "" : "s"}</span>
   `;
   btn.addEventListener("click", () => {
+    trackPicksView();
     picksSession.navState = {
       view: "game",
       sportKey: game.sport_key,
