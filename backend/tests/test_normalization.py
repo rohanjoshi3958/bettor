@@ -177,12 +177,21 @@ class TestBookmakerAllowlist:
 class TestSupportedSportKeys:
     @pytest.mark.parametrize(
         "sport_key",
-        ["basketball_nba", "americanfootball_nfl", "soccer_epl", "soccer_fifa_world_cup"],
+        [
+            "basketball_nba",
+            "americanfootball_nfl",
+            "soccer_epl",
+            "soccer_france_ligue_one",
+            "soccer_fifa_world_cup",
+        ],
     )
     def test_known_leagues_are_supported(self, sport_key):
         assert svc.supported_sport_key(sport_key) is True
 
-    @pytest.mark.parametrize("sport_key", ["", "icehockey_nhl", "basketball_NBA", "soccer"])
+    @pytest.mark.parametrize(
+        "sport_key",
+        ["", "icehockey_nhl", "basketball_NBA", "soccer", "soccer_france_ligue"],
+    )
     def test_unknown_leagues_are_rejected(self, sport_key):
         assert svc.supported_sport_key(sport_key) is False
 
