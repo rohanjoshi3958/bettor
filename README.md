@@ -106,10 +106,14 @@ Limitations encountered:
 Using AI changed the build approach by making iteration cycles shorter: generate -> validate -> correct -> redeploy, with human review as the quality gate.
 
 ## Getting Started / Setup Instructions
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.12.3 to match CI and Docker.
+The backend is tested on Python 3.11 and 3.12. uv can download the selected interpreter.
+
 ```bash
 git clone <repo-url>
 cd bettor/backend
-pip install -r requirements.txt
+uv sync --python 3.11 --locked --no-dev --no-build
 
 # Set up environment variables (create backend/.env manually if missing)
 # Add your key:
@@ -122,7 +126,7 @@ pip install -r requirements.txt
 # Metrics admin token (required to read GET /api/metrics):
 # METRICS_ADMIN_TOKEN=choose-a-long-random-secret
 
-uvicorn main:app --reload
+uv run --no-sync uvicorn main:app --reload
 ```
 
 Then open `http://localhost:8000`.
@@ -226,17 +230,43 @@ Useful API checks:
 
 ## CI Quality Gates
 
-Every push and pull request runs the full backend quality gate via
-`.github/workflows/backend-tests.yml`. The workflow runs on Python 3.11 and 3.12, requires no
-Odds API key, and makes no external network calls.
+On pull requests and pushes to `main` or `master`, [Backend CI](.github/workflows/backend-tests.yml)
+checks advisories and runs Ruff, mypy and pytest on Python 3.11 and 3.12. Tests run offline
+without an Odds API key. The advisory job also runs every Monday at 08:17 UTC.
+
+### Refresh and audit dependencies
+
+`backend/pyproject.toml` lists direct runtime dependencies and the `dev` group.
+`backend/uv.lock` records exact versions and distribution hashes for both groups and their
+transitive dependencies. Both Docker builds use `--no-dev` to install only the runtime set.
+`--locked` rejects stale locks, and `--no-build` restricts clean installs to wheels whose
+hashes uv verifies against the lock.
+
+From `backend/`, edit a direct pin in `pyproject.toml` if needed, then run
+
+```bash
+uv lock                         # Keep compatible locked versions
+uv audit --locked               # Check the entire lock against OSV
+```
+
+To refresh a transitive dependency, use e.g. `uv lock --upgrade-package starlette` in place
+of `uv lock`. Use `uv lock --upgrade` to refresh all packages within the declared constraints.
+Review the lock diff, run the checks below on both Python versions and commit the manifest
+and lock changes together.
+
+The audit needs network access. On a finding, the **advisories** job fails and its log lists
+the package, installed version, advisory ID and fixed versions when available. Update the
+affected dependency or the direct pin that constrains it, then regenerate and audit the lock.
 
 ### Local equivalents
 
-Install dev dependencies once, then run all three checks from `backend/`:
+From the repo root, install the locked development environment and activate it.
+Repeat with `--python 3.12` to check the other CI version.
 
 ```bash
 cd backend
-pip install -r requirements-dev.txt
+uv sync --python 3.11 --locked --no-build
+source .venv/bin/activate
 ```
 
 **Lint (ruff)**

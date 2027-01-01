@@ -7,4 +7,6 @@
 **/.pytest_cache
 backend/tests
 backend/pytest.ini
-backend/requirements-dev.txt
+backend/.venv
+backend/.mypy_cache
+backend/.ruff_cache
