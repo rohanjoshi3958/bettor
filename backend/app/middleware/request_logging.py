@@ -18,7 +18,7 @@ from services.odds_metrics import record_http_request
 logger = logging.getLogger("bettor.http")
 
 _SKIP_PREFIXES = ("/assets/",)
-_SKIP_EXACT = frozenset({"/api/metrics"})
+_SKIP_EXACT = frozenset({"/api/metrics", "/api/analytics/pageview"})
 
 
 class RequestLoggingMiddleware:

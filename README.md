@@ -146,6 +146,20 @@ Operational events are logged from:
 - `bettor.odds.client` — Odds API HTTP / transport / timeout / invalid-JSON failures (never logs the API key)
 - `bettor.odds.service` — slate / single-game fetch outcomes (source, counts, warning flags)
 
+### Cookie-free traffic analytics
+
+Bettor's own frontend sends a same-origin page-load count without cookies, visitor IDs,
+referrers or betting details. The backend derives approximate country, region and city from
+Render's forwarded IP using the local DB-IP City Lite database (downloaded at Docker build,
+[IP Geolocation by DB-IP](https://db-ip.com), CC BY 4.0). The analytics record does not
+contain the IP. No analytics provider receives visitor traffic.
+
+Open the private Render service Logs and filter for `analytics_pageview` to see the
+timestamp, page category, country, region and city. Each record is a page load, not a unique
+person or session. Bot traffic and VPNs may affect accuracy; missing locations are Unknown.
+History follows the workspace's log retention, including across app restarts. The privacy
+page provides an opt-out and the site honors browser DNT and GPC plus previous declines.
+
 ### Odds API metrics (BET-9)
 
 Process-local metrics are exported at `GET /api/metrics` (no credentials are stored or

@@ -1,137 +1,76 @@
-// Google Analytics 4: load only after an affirmative visitor choice.
-const MEASUREMENT_ID = "G-LSRTXE7W5J";
-const CONSENT_KEY = "bettor_analytics_consent_v1";
+// First-party, cookie-free page-load measurement. No Google tag or visitor ID.
+const PREFERENCE_KEY = "bettor_analytics_consent_v1"; // preserve earlier declines
 const PRODUCTION_DOMAIN = "bettor.studio";
 const PRODUCTION_HOSTS = new Set([PRODUCTION_DOMAIN, `www.${PRODUCTION_DOMAIN}`]);
-const isProduction = PRODUCTION_HOSTS.has(window.location.hostname);
-const disabledKey = `ga-disable-${MEASUREMENT_ID}`;
-let started = false;
-let consent = null;
+const PAGES = new Map([["/", "picks"], ["/supported-leagues", "leagues"], ["/privacy.html", "privacy"]]);
 
-function readConsent() {
+function browserOptOut() {
+  return navigator.globalPrivacyControl === true ||
+    navigator.doNotTrack === "1" || window.doNotTrack === "1";
+}
+
+function storedOptOut() {
   try {
-    const value = window.localStorage.getItem(CONSENT_KEY);
-    return value === "granted" || value === "denied" ? value : null;
+    return localStorage.getItem(PREFERENCE_KEY) === "denied";
   } catch {
-    return null;
+    // If preference storage is inaccessible, err on the side of privacy.
+    return true;
   }
 }
 
-function saveConsent(value) {
-  consent = value;
-  try {
-    window.localStorage.setItem(CONSENT_KEY, value);
-  } catch {
-    // A blocked storage API should not prevent using the website.
-  }
-}
-
-function sanitizedPageLocation() {
-  return window.location.origin + window.location.pathname;
-}
-
-function sanitizedReferrer() {
-  try {
-    return document.referrer ? new URL(document.referrer).origin : "";
-  } catch {
-    return "";
-  }
-}
-
-function startAnalytics() {
-  if (!isProduction || consent !== "granted" || started) return;
-  started = true;
-  window[disabledKey] = false;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  window.gtag("js", new Date());
-  window.gtag("config", MEASUREMENT_ID, {
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    send_page_view: false,
-    page_location: sanitizedPageLocation(),
-    page_referrer: sanitizedReferrer(),
-  });
-  window.gtag("event", "page_view", {
-    page_location: sanitizedPageLocation(),
-    page_referrer: sanitizedReferrer(),
-  });
-  const tag = document.createElement("script");
-  tag.async = true;
-  tag.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-  document.head.appendChild(tag);
-}
-
-function clearAnalyticsCookies() {
+function removeOldGoogleCookies() {
+  // Remove old GA cookies from this site; never send or retain their values.
   for (const entry of document.cookie.split(";")) {
     const name = entry.split("=")[0].trim();
-    if (name !== "_ga" && !name.startsWith("_ga_")) continue;
-    const expired = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
+    if (name !== "_ga" && !/^_ga_[A-Za-z0-9_]+$/.test(name)) continue;
+    const expired = `${name}=; Max-Age=0; path=/; SameSite=Lax; Secure`;
     document.cookie = expired;
-    if (isProduction) {
-      document.cookie = expired + `; domain=${PRODUCTION_DOMAIN}`;
-    }
-  }
-}
-
-// Only count a generic pick-detail view, never event IDs, teams, odds, or selections.
-export function trackPicksView() {
-  if (isProduction && consent === "granted" && started) {
-    window.gtag("event", "view_game_picks");
+    document.cookie = expired + `; domain=${PRODUCTION_DOMAIN}`;
   }
 }
 
 function initAnalytics() {
-  if (!isProduction) return;
-  const panel = document.getElementById("analytics-consent");
-  const settings = document.getElementById("analytics-settings");
-  const accept = document.getElementById("analytics-accept");
-  const decline = document.getElementById("analytics-decline");
-  if (!panel || !settings || !accept || !decline) return;
+  if (!PRODUCTION_HOSTS.has(location.hostname)) return;
+  try { removeOldGoogleCookies(); } catch { /* Storage restrictions are fine. */ }
+  const toggle = document.getElementById("analytics-settings");
+  const status = document.getElementById("analytics-status");
 
-  consent = readConsent();
-  panel.hidden = consent !== null;
-  settings.hidden = false;
-  if (consent === "granted") startAnalytics();
-  else window[disabledKey] = true;
-
-  settings.addEventListener("click", () => {
-    panel.hidden = false;
-    panel.scrollIntoView({ block: "nearest" });
-    accept.focus();
+  function syncPreference() {
+    if (!toggle) return;
+    const blocked = browserOptOut() || storedOptOut();
+    toggle.hidden = false;
+    toggle.disabled = browserOptOut();
+    toggle.textContent = blocked ? "Enable page view counts" : "Opt out of page view counts";
+    if (status) status.textContent = browserOptOut()
+      ? "Your browser privacy preference is respected."
+      : blocked ? "Page view counts are disabled for this browser."
+        : "Page view counts are enabled for this browser.";
+  }
+  syncPreference();
+  toggle?.addEventListener("click", () => {
+    try {
+      localStorage.setItem(PREFERENCE_KEY, storedOptOut() ? "granted" : "denied");
+    } catch { /* No analytics when preferences cannot be read. */ }
+    syncPreference();
   });
+  window.addEventListener("storage", syncPreference);
 
-  accept.addEventListener("click", () => {
-    saveConsent("granted");
-    panel.hidden = true;
-    startAnalytics();
-    settings.focus({ preventScroll: true });
-  });
-
-  decline.addEventListener("click", () => {
-    saveConsent("denied");
-    window[disabledKey] = true;
-    clearAnalyticsCookies();
-    panel.hidden = true;
-    if (started) window.location.reload(); // remove the already loaded tag
-    else settings.focus({ preventScroll: true });
-  });
-
-  window.addEventListener("storage", (event) => {
-    if (event.key !== CONSENT_KEY && event.key !== null) return;
-    const next = readConsent();
-    if (next === consent) return;
-    consent = next;
-    if (next === "granted") {
-      panel.hidden = true;
-      startAnalytics();
-    } else {
-      window[disabledKey] = true;
-      clearAnalyticsCookies();
-      if (started) window.location.reload();
-      else panel.hidden = next !== null;
-    }
-  });
+  const page = PAGES.get(location.pathname);
+  let sent = false;
+  function countVisiblePage() {
+    if (sent || !page || document.visibilityState !== "visible" || browserOptOut() || storedOptOut()) return;
+    sent = true;
+    // The request explicitly omits cookies and referrer. Page is a fixed label.
+    fetch(`/api/analytics/pageview?page=${page}`, {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      cache: "no-store",
+      keepalive: true,
+    }).catch(() => {}); // Never interfere with the site if measurement fails.
+  }
+  document.addEventListener("visibilitychange", countVisiblePage);
+  countVisiblePage();
 }
 
 initAnalytics();

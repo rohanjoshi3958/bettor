@@ -4,6 +4,12 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+ENV GEOIP_DATABASE=/opt/bettor/geoip.mmdb
+COPY backend/scripts/download_geoip.py /tmp/download_geoip.py
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && python /tmp/download_geoip.py \
+    && rm /tmp/download_geoip.py \
+    && rm -rf /var/lib/apt/lists/*
 COPY backend/ .
 COPY frontend ./frontend
 EXPOSE 8000

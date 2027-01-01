@@ -21,31 +21,22 @@
       </nav>
     </header>
 
-    <section id="analytics-consent" class="analytics-consent" aria-label="Analytics preferences" hidden>
-      <div>
-        <strong>Help improve Bettor</strong>
-        <p>Allow optional Google Analytics cookies to measure visits and approximate locations. Declining won't affect the site. <a href="/privacy.html">Privacy notice</a></p>
-      </div>
-      <div class="analytics-actions">
-        <button class="btn" type="button" id="analytics-decline">Decline</button>
-        <button class="btn" type="button" id="analytics-accept">Allow analytics</button>
-      </div>
-    </section>
     <main class="doc-page">
       <article class="doc">
         <h2 class="doc-title">Privacy and analytics</h2>
         <p>Bettor provides sports odds information. The site uses hosting and backend services to respond to requests, and those services may record technical request information such as times, routes, and response status for operations and troubleshooting.</p>
-        <h2 class="doc-title">Optional Google Analytics</h2>
-        <p>With your permission, Bettor uses Google Analytics 4 to understand traffic and improve the site. It uses analytics cookies and similar identifiers to measure visits, page views, general device and browser information, traffic sources, approximate country, region and city, and whether visitors open a game's picks. Bettor does not send names, account details, specific bet selections, odds, or game identifiers in its analytics events. Location is approximate, not GPS or a street address.</p>
-        <p>Google processes analytics information under its own policies. Learn more about <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">how Google uses information from sites or apps that use its services</a>.</p>
+        <h2 class="doc-title">Cookie-free page view measurement</h2>
+        <p>Bettor counts page loads to understand site usage. The site's own server uses the network address already available with a request to estimate country, region and city using a local database. The analytics record contains only the page category, timestamp and approximate location; it does not contain your IP address, a cookie, device identifier, referrer, or betting activity. Location may reflect a VPN or network provider and is not GPS or a street address.</p>
+        <p>Analytics records are retained in the site's private Render application logs according to the workspace's log retention. Routine hosting and operational logs are separate. Bettor no longer sends analytics events to Google Analytics. <a href="https://db-ip.com" rel="noopener noreferrer">IP Geolocation by DB-IP</a> (CC BY 4.0).</p>
         <h2 class="doc-title">Your choice</h2>
-        <p>Analytics is optional and disabled until you allow it. Bettor saves your choice in your browser. You can change it at any time through Analytics settings below. Declining does not stop the site from working. Withdrawing consent stops future Google Analytics collection on that browser; it does not remove reports already collected.</p>
-        <p>You can also use browser controls to clear cookies and site storage.</p>
+        <p>No opt-in is required for this limited page view measurement. Bettor respects Global Privacy Control, Do Not Track and your earlier analytics opt-out. You can also opt out below; your preference is stored only in this browser, not as a visitor identifier. The site works normally when analytics is disabled.</p>
+        <p id="analytics-status" role="status"></p>
+        <button type="button" class="btn" id="analytics-settings" hidden>Opt out of page view counts</button>
       </article>
     </main>
     <footer class="footer">
       <span>For information only. Gamble responsibly.</span>
-      <span class="privacy-links"><a href="/privacy.html">Privacy</a><button type="button" class="privacy-settings" id="analytics-settings" hidden>Analytics settings</button></span>
+      <span class="privacy-links"><a href="/privacy.html">Privacy &amp; analytics choices</a></span>
     </footer>
     <script type="module" src="/assets/js/analytics.js"></script>
   </body>

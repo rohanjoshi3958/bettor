@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 from starlette.types import Scope
 
+from app.api.analytics import router as analytics_router
 from app.api.metrics import router as metrics_router
 from app.api.pages import router as pages_router
 from app.api.picks import router as picks_router
@@ -34,6 +35,7 @@ app.add_middleware(RequestLoggingMiddleware)
 
 app.include_router(picks_router)
 app.include_router(metrics_router)
+app.include_router(analytics_router)
 app.include_router(pages_router)
 
 
