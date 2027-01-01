@@ -1,51 +1,63 @@
-# Backend quality gates: tests, lint, and type checks.
-# No Odds API key or network access required.
-
 name: Backend CI
 
 on:
   push:
     branches: [main, master]
   pull_request:
+  schedule:
+    - cron: "17 8 * * 1" # Mondays at 08:17 UTC
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: backend-ci-${{ github.ref }}
+  group: backend-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  UV_VERSION: "0.12.3"
+
+defaults:
+  run:
+    working-directory: backend
+
 jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.12"
+          enable-cache: false
+      - name: Audit all locked runtime and development packages
+        run: uv audit --locked
+
   quality:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: ${{ env.UV_VERSION }}
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
+          cache-dependency-glob: backend/uv.lock
 
-      - name: Install dependencies
-        working-directory: backend
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+      - name: Install locked development dependencies
+        run: uv sync --locked --no-build
 
       - name: Lint (ruff)
-        working-directory: backend
-        run: ruff check app/ services/
+        run: uv run --no-sync ruff check app/ services/
 
       - name: Type check (mypy)
-        working-directory: backend
-        run: mypy app/ services/
+        run: uv run --no-sync mypy app/ services/
 
       - name: Run tests
-        working-directory: backend
-        run: python -m pytest
+        run: uv run --no-sync python -m pytest

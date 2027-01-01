@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import httpx
+import httpx2
 import pytest
 
 from services import picks_cache
@@ -21,13 +22,15 @@ class TestEnvironmentIsolation:
 
 
 class TestNetworkIsolation:
-    async def test_an_unmocked_async_request_fails_the_test(self):
-        async with httpx.AsyncClient() as client:
+    @pytest.mark.parametrize("transport", [httpx, httpx2])
+    async def test_an_unmocked_async_request_fails_the_test(self, transport):
+        async with transport.AsyncClient() as client:
             with pytest.raises(AssertionError, match="real network request"):
                 await client.get("https://api.the-odds-api.com/v4/sports")
 
-    def test_an_unmocked_sync_request_fails_the_test(self):
-        with httpx.Client() as client:
+    @pytest.mark.parametrize("transport", [httpx, httpx2])
+    def test_an_unmocked_sync_request_fails_the_test(self, transport):
+        with transport.Client() as client:
             with pytest.raises(AssertionError, match="real network request"):
                 client.get("https://api.the-odds-api.com/v4/sports")
 

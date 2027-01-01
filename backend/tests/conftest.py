@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import httpx
+import httpx2
 import pytest
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -46,19 +47,20 @@ def isolated_env(monkeypatch: pytest.MonkeyPatch) -> None:
 def block_outbound_network(monkeypatch: pytest.MonkeyPatch) -> None:
     """Fail loudly instead of reaching the internet; mocked transports are unaffected."""
 
-    def refuse(request: httpx.Request) -> None:
+    def refuse(request: httpx.Request | httpx2.Request) -> None:
         raise AssertionError(
             f"test attempted a real network request to {request.url} — mock the Odds API instead"
         )
 
-    async def refuse_async(self, request: httpx.Request, **kwargs: object) -> None:
+    async def refuse_async(self, request: httpx.Request | httpx2.Request, **kwargs: object) -> None:
         refuse(request)
 
-    def refuse_sync(self, request: httpx.Request, **kwargs: object) -> None:
+    def refuse_sync(self, request: httpx.Request | httpx2.Request, **kwargs: object) -> None:
         refuse(request)
 
-    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", refuse_async)
-    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", refuse_sync)
+    for client in (httpx, httpx2):
+        monkeypatch.setattr(client.AsyncHTTPTransport, "handle_async_request", refuse_async)
+        monkeypatch.setattr(client.HTTPTransport, "handle_request", refuse_sync)
 
 
 @pytest.fixture(autouse=True)
